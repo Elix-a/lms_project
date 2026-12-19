@@ -1,0 +1,15 @@
+.git
+.gitignore
+.idea
+.vscode
+.venv
+__pycache__
+*.pyc
+db.sqlite3
+.env
+media
+static
+staticfiles
+coverage.txt
+.coverage
+htmlcov
