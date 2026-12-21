@@ -3,6 +3,7 @@ Django settings for config project.
 """
 from pathlib import Path
 import os
+import sys
 from datetime import timedelta
 from dotenv import load_dotenv
 
@@ -21,14 +22,12 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    # Сторонние приложения
     'rest_framework',
     'django_filters',
     'rest_framework_simplejwt',
     'drf_spectacular',
     'django_celery_beat',
     'django_celery_results',
-    # Наши приложения
     'users',
     'lms',
 ]
@@ -62,17 +61,24 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# --- ПОДКЛЮЧЕНИЕ К POSTGRESQL ЧЕРЕЗ ПЕРЕМЕННЫЕ ОКРУЖЕНИЯ ---
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DB_NAME', 'lms_db'),
-        'USER': os.getenv('DB_USER', 'lms_user'),
-        'PASSWORD': os.getenv('DB_PASSWORD', 'lms_password'),
-        'HOST': os.getenv('DB_HOST', '127.0.0.1'),
-        'PORT': os.getenv('DB_PORT', '5432'),
+if 'test' in sys.argv:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'test.db.sqlite3',
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.getenv('DB_NAME', 'lms_db'),
+            'USER': os.getenv('DB_USER', 'lms_user'),
+            'PASSWORD': os.getenv('DB_PASSWORD', 'lms_password'),
+            'HOST': os.getenv('DB_HOST', '127.0.0.1'),
+            'PORT': os.getenv('DB_PORT', '5432'),
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -88,13 +94,13 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'users.User'
 
-# --- DRF ---
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
@@ -116,15 +122,13 @@ SIMPLE_JWT = {
 SPECTACULAR_SETTINGS = {
     'TITLE': 'LMS API',
     'DESCRIPTION': 'API для системы онлайн-обучения',
-    'VERSION': '1.0.0',
+    'VERSION': '1.0.1',
     'SERVE_INCLUDE_SCHEMA': False,
     'COMPONENT_SPLIT_REQUEST': True,
 }
 
-# --- STRIPE ---
 STRIPE_SECRET_KEY = os.getenv('STRIPE_SECRET_KEY')
 
-# --- CELERY ---
 CELERY_BROKER_URL = os.getenv('REDIS_URL', 'redis://127.0.0.1:6379/0')
 CELERY_RESULT_BACKEND = 'django-db'
 CELERY_TIMEZONE = TIME_ZONE
@@ -140,5 +144,4 @@ CELERY_BEAT_SCHEDULE = {
     },
 }
 
-# --- EMAIL (вывод в консоль) ---
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

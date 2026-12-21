@@ -43,13 +43,11 @@
    docker compose up --build
    ```
    
-## Создайте суперпользователя:
+3. Создайте суперпользователя:
 
 ```bash
 docker compose exec web python manage.py createsuperuser
 ```
-
-## Приложение доступно:
 
 4. Приложение доступно:
    - [API](http://127.0.0.1:8000/api/)
@@ -111,5 +109,44 @@ docker compose exec web python manage.py test
 python manage.py test
 ```
 
+## CI/CD и GitHub Actions
+
+В проекте настроен пайплайн `.github/workflows/ci-cd.yml`:
+
+1. **lint** — проверка кода `flake8` (миграции и `config/settings.py` исключены через `.flake8`).
+2. **test** — запуск тестов Django (в CI используется SQLite через ветку `if 'test' in sys.argv` в `settings.py`).
+3. **build** — сборка Docker-образа и публикация в Docker Hub (`elixlall/lms_project:latest`).
+4. **deploy** — деплой на удалённый сервер по SSH:
+   - переключение на ветку `main` и `git pull`,
+   - `docker compose pull`,
+   - `docker compose run --rm migrate`,
+   - `docker compose up -d --remove-orphans`.
+
+### GitHub Secrets
+
+В настройках репозитория (**Settings → Secrets and variables → Actions**) должны быть заданы:
+
+| Secret | Значение |
+|---|---|
+| `DOCKER_HUB_USERNAME` | `elixlall` |
+| `DOCKER_HUB_ACCESS_TOKEN` | Personal Access Token Docker Hub (Read & Write) |
+| `SSH_KEY` | приватный SSH-ключ (содержимое `~/.ssh/id_ed25519`) |
+| `SSH_USER` | `deploy` |
+| `SERVER_IP` | `85.192.30.41` |
+| `DEPLOY_DIR` | `/opt/lms_project` |
+| `SECRET_KEY` | секретный ключ Django |
+| `DB_NAME` | `lms_db` |
+| `DB_USER` | `lms_user` |
+| `DB_PASSWORD` | `lms_password` |
+| `STRIPE_SECRET_KEY` | тестовый ключ Stripe |
+| `ALLOWED_HOSTS` | `85.192.30.41` |
+
+### Доступ к развёрнутому приложению
+
+После успешного деплоя приложение доступно на сервере:
+
+- Swagger UI: http://85.192.30.41/api/docs/swagger/
+- Админка: http://85.192.30.41/admin/
+
 ## Лицензия
-#### MIT
+MIT
