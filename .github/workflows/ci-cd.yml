@@ -67,7 +67,7 @@ jobs:
           git fetch origin main
           git checkout -B main origin/main
           docker compose pull
+          docker compose up -d --pull always --force-recreate --remove-orphans
           docker compose run --rm migrate
-          docker compose up -d --remove-orphans
           docker compose ps
           EOF
