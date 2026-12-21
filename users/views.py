@@ -74,9 +74,8 @@ class CreatePaymentView(APIView):
         product = create_stripe_product(name=product_name)
         price = create_stripe_price(product.id, float(amount))
 
-        # Ссылки для возврата после оплаты
-        success_url = "http://127.0.0.1:8000/api/payments/success/"
-        cancel_url = "http://127.0.0.1:8000/api/payments/cancel/"
+        success_url = "http://85.192.30.41/api/payments/success/"
+        cancel_url = "http://85.192.30.41/api/payments/cancel/"
         session = create_checkout_session(price.id, success_url, cancel_url)
 
         payment = Payment.objects.create(
@@ -114,13 +113,15 @@ class PaymentStatusView(APIView):
             return Response({'error': str(e)}, status=400)
 
 
-# --- НОВЫЕ ОБРАБОТЧИКИ ДЛЯ РЕДИРЕКТА ---
 class PaymentSuccessView(APIView):
     permission_classes = [AllowAny]
+
     def get(self, request):
         return Response({"message": "Оплата прошла успешно! Спасибо за покупку."})
 
+
 class PaymentCancelView(APIView):
     permission_classes = [AllowAny]
+
     def get(self, request):
         return Response({"message": "Оплата была отменена."})

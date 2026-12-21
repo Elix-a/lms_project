@@ -14,7 +14,6 @@ class Course(models.Model):
         related_name='courses',
         verbose_name='Владелец'
     )
-    # НОВОЕ ПОЛЕ: будет автоматически обновляться при каждом сохранении
     updated_at = models.DateTimeField('Дата обновления', auto_now=True)
 
     def __str__(self):
@@ -27,7 +26,12 @@ class Course(models.Model):
 
 class Lesson(models.Model):
     """Модель урока."""
-    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='lessons', verbose_name='Курс')
+    course = models.ForeignKey(
+        Course,
+        on_delete=models.CASCADE,
+        related_name='lessons',
+        verbose_name='Курс'
+    )
     title = models.CharField('Название', max_length=255)
     description = models.TextField('Описание', blank=True, null=True)
     preview = models.ImageField('Превью', upload_to='lessons/', blank=True, null=True)
@@ -50,8 +54,18 @@ class Lesson(models.Model):
 
 class Subscription(models.Model):
     """Модель подписки пользователя на обновления курса."""
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='subscriptions', verbose_name='Пользователь')
-    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='subscriptions', verbose_name='Курс')
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='subscriptions',
+        verbose_name='Пользователь'
+    )
+    course = models.ForeignKey(
+        Course,
+        on_delete=models.CASCADE,
+        related_name='subscriptions',
+        verbose_name='Курс'
+    )
 
     def __str__(self):
         return f'{self.user.email} - {self.course.title}'
